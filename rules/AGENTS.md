@@ -9,6 +9,14 @@
 ## 2. 构建工具链与 SDK 版本（严格固定）
 - **Android Gradle Plugin (AGP)**：`3.5.4`（`com.android.tools.build:gradle:3.5.4`）
 - **Gradle 版本**：`5.4.1`（`gradle/wrapper/gradle-wrapper.properties` 使用 Gradle `5.4.1`）
+- **Gradle 与 Maven 国内镜像源（自动配置/替换）**：
+  - **Gradle Wrapper 分发包**：无论新建还是构建已有 Android 项目，在执行 Gradle 构建前若发现 `gradle/wrapper/gradle-wrapper.properties` 中的 `distributionUrl` 指向官方 `services.gradle.org`，应**自动替换为国内镜像源**（除非用户在该次任务中明确要求使用官方源）：
+    - 首选阿里云镜像：`distributionUrl=https\://mirrors.aliyun.com/gradle/gradle-<version>-<type>.zip`（例如 `https\://mirrors.aliyun.com/gradle/gradle-5.4.1-bin.zip`）
+    - 备选腾讯云镜像：`distributionUrl=https\://mirrors.cloud.tencent.com/gradle/gradle-<version>-<type>.zip`（当阿里云镜像不可用或缺少对应版本时回退使用）
+  - **Maven 依赖仓库镜像**：在根 `build.gradle` 的 `buildscript.repositories` 和 `allprojects.repositories` 中优先配置阿里云镜像，并保留 `google()` 与 `mavenCentral()` 作为兜底：
+    - `maven { url 'https://maven.aliyun.com/repository/google' }`
+    - `maven { url 'https://maven.aliyun.com/repository/public' }`
+    - `maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }`（`buildscript.repositories` 中按需补充）
 - **SDK 版本配置**：
   - `compileSdkVersion`: `30`
   - `minSdkVersion`: `21`
