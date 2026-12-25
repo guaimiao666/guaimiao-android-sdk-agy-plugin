@@ -1,0 +1,7 @@
+{
+  "name": "smarteye-android-sdk",
+  "displayName": "SmartEye Android SDK 规范",
+  "version": "1.0.0",
+  "description": "SmartEye Android SDK 开发全局规范：Java、AGP 3.5.4、Gradle 5.4.1、SDK 30/21、无 AndroidX、com.smarteye.xxx 包名、AAR + Demo 模块结构，以及先选型调研后实现并交付详细文档的流程约定。",
+  "repository": "https://github.com/guaimiao666/guaimiao-android-sdk-agy-plugin"
+}

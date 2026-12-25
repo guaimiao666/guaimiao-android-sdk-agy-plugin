@@ -1,0 +1,41 @@
+# Android SDK 开发全局规范
+
+当用户要求创建或开发 Android SDK 项目时，除非用户在该次任务中明确指定其他配置，否则必须严格遵循以下约定：
+
+## 1. 平台与开发语言
+- **目标平台**：Android 应用（Android App + Android Library）。
+- **开发语言**：统一使用 **Java**（不要使用 Kotlin 源码或默认引入 Kotlin Gradle 插件，除非用户明确要求）。
+
+## 2. 构建工具链与 SDK 版本（严格固定）
+- **Android Gradle Plugin (AGP)**：`3.5.4`（`com.android.tools.build:gradle:3.5.4`）
+- **Gradle 版本**：`5.4.1`（`gradle/wrapper/gradle-wrapper.properties` 使用 Gradle `5.4.1`）
+- **SDK 版本配置**：
+  - `compileSdkVersion`: `30`
+  - `minSdkVersion`: `21`
+  - `targetSdkVersion`: `30`
+- **不使用 AndroidX**：
+  - 禁止启用 `android.useAndroidX=true` 或 `android.enableJetifier=true`。
+  - 禁止引入任何 `androidx.*` 依赖；优先使用 Android 原生 Framework API，必要时使用传统 Android Support Library（如 `com.android.support:appcompat-v7:28.0.0`）。
+- **旧版工具链兼容性要求**：
+  - 使用 Groovy DSL（`build.gradle` / `settings.gradle`），不要使用 Kotlin DSL（`.kts`）或新版 `dependencyResolutionManagement` / Version Catalog 语法。
+  - 使用传统插件声明方式（`apply plugin: 'com.android.application'` / `apply plugin: 'com.android.library'`）。
+  - 不要在 `build.gradle` 中使用 AGP 7+/8+ 的 `namespace` 字段，改为在各模块的 `AndroidManifest.xml` 中声明 `package`。
+  - 选型第三方依赖库时，确保其兼容 **Java 8**、**非 AndroidX 环境** 与 **AGP 3.5.4 / Gradle 5.4.1**（避免引入强依赖 `androidx.*`、高版本 AGP、高版本 `compileSdk` 或高版本 Kotlin 元数据的依赖）。
+
+## 3. 默认包名规范
+- 默认采用 `com.smarteye.<xxx>` 格式（`<xxx>` 为对应项目或功能的简短小写标识），除非用户在任务中自行指定了其他包名。
+
+## 4. 模块划分与 Demo 要求
+- **SDK 独立模块**：将全部 SDK 核心代码封装在独立的 Android Library 模块中（例如 `:sdk` 或 `:<feature>-sdk`），配置好混淆规则（`consumerProguardFiles`），确保可直接编译打包输出 `.aar` 文件（如 `assembleRelease`）。
+- **App 主模块（Demo）**：在 `:app` 主模块中通过 `implementation project(':<sdk-module>')` 引入该 SDK 模块，并在 `:app` 中编写完整可运行的 Demo 界面，演示和验证 SDK 的主要功能。
+
+## 5. 开发流程与文档交付规范
+- **先选型调研、确认后再实现（禁止直接开工）**：
+  - 接到 SDK 开发需求后，除非用户明确指定了最终方案或要求跳过选型，否则**不得直接创建工程或编写代码**。
+  - 必须先调研并列出可用的成熟开源框架或三方库（如无完全匹配项或需对比自研，也一并列出对比方案），清晰说明每个方案的**详情**（定位、核心能力、维护状态、包体大小，以及与 Java 8 / AGP 3.5.4 / Gradle 5.4.1 / 非 AndroidX / `minSdkVersion 21` 的兼容性）和**优缺点**。
+  - 给出选型建议后暂停，等待用户明确确认方案，再开始动手实现。
+- **实现完成后必须交付详细文档**：
+  - 每次 SDK 开发完成后，必须同步编写一份结构清晰的详细文档，至少完整覆盖以下三部分：
+    1. **如何集成**：AAR 打包与引入方式（模块依赖 / 本地 `.aar` 及传递依赖）、权限与网络配置、混淆规则、不同平台或环境的参数配置与常见问题排查。
+    2. **如何使用接口**：完整的对外 API 文档（每个对外类、方法签名、参数含义与默认值、回调与线程模型、状态机/错误码说明，以及可直接复制运行的 Java 调用示例）。
+    3. **怎么实现的**：底层协议或核心原理解析、模块分层架构与关键类职责说明、核心难点（如并发、断点续传、内存控制、安全与兼容处理等）的具体实现逻辑。
